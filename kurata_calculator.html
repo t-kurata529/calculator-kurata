@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset = "utf-8">
+  <title>電卓課題</title>
+  <link rel = "stylesheet" href = "kurata_calculator.css">
+</head>
+<body>
+  <div class = "wrapper">
+    <div id = "clac">
+
+      <div>
+        <input readonly id = "result" type = "text" value = "0">
+      </div>
+
+      <div>
+        <button onclick = "num_click(this.innerHTML)">7</button>
+        <button onclick = "num_click(this.innerHTML)">8</button>
+        <button onclick = "num_click(this.innerHTML)">9</button>
+        <button onclick = "ope_click(this.innerHTML)">÷</button>
+        <button onclick = "clr_click()">C</button>
+      </div>
+
+      <div>
+        <button onclick = "num_click(this.innerHTML)">4</button>
+        <button onclick = "num_click(this.innerHTML)">5</button>
+        <button onclick = "num_click(this.innerHTML)">6</button>
+        <button onclick = "ope_click(this.innerHTML)">×</button>
+        <button onclick = "switch_click(this.innerHTML)">+/-</button>
+      </div>
+
+      <div>
+        <button onclick = "num_click(this.innerHTML)">1</button>
+        <button onclick = "num_click(this.innerHTML)">2</button>
+        <button onclick = "num_click(this.innerHTML)">3</button>
+        <button onclick = "ope_click(this.innerHTML)">-</button>
+        <button onclick = "root_click(this.innerHTML)">√</button>
+      </div>
+
+      <div>
+        <button onclick = "num_click(this.innerHTML)">0</button>
+        <button onclick = "dot_click(this.innerHTML)">.</button>
+        <button onclick = "equal_click()">=</button>
+        <button onclick = "ope_click(this.innerHTML)">+</button>
+        <button onclick = "per_click(this.innerHTML)">%</button>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+  let result = "";
+  let is_calc = false;
+    
+  window.onload = function() {
+    result = document.getElementById("result");
+  }
+
+  function clr_click() {
+    result.value = "0";
+    is_calc = false;
+  }
+
+  function num_click(val) {
+    const plus = result.value.lastIndexOf("+");
+    const minus = result.value.lastIndexOf("-");
+    const mltpl = result.value.lastIndexOf("×");
+    const divid = result.value.lastIndexOf("÷");
+    const final_ope = Math.max(plus, minus, mltpl, divid);
+
+    if (is_calc) {
+      result.value = "0";
+      is_calc = false;
+    }
+        
+    if (result.value.endsWith(")")) {
+      result.value = result.value;
+    } else if (result.value == "0" && val == "0") {
+      result.value = "0";
+    } else if (result.value == "0") {
+      result.value = result.value.slice(0, -1) + val;
+    } else {
+      result.value += val;
+    }
+
+    if (result.value.endsWith("+00")
+      || result.value.endsWith("-00")
+      || result.value.endsWith("×00")
+      || result.value.endsWith("÷00")
+    ) {
+      result.value = result.value.slice(0, -2);
+    } else if (result.value.endsWith("+0")
+             || result.value.endsWith("-0")
+             || result.value.endsWith("×0")
+             || result.value.endsWith("÷0")
+      ) {
+        if (val = ".") {
+          result.value = result.value + val;
+        } else {
+          result.value = result.value.slice(0, -1);
+        }
+    }
+  }
+
+  function dot_click(val) {
+    const plus = result.value.lastIndexOf("+");
+    const minus = result.value.lastIndexOf("-");
+    const mltpl = result.value.lastIndexOf("×");
+    const divid = result.value.lastIndexOf("÷");
+    const final_ope = Math.max(plus, minus, mltpl, divid);
+
+    if (final_ope > 0 && last_is_ope()) {
+      result.value = result.value;
+    } else if (final_ope > 0 && result.value.endsWith(")")) {
+      result.value = result.value;
+    } else if (final_ope > 0 && result.value.substring(final_ope + 1).includes(".")) {
+      result.value = result.value.substring(0, final_ope + 1)
+                   + result.value.substring(final_ope + 1);
+    } else if (final_ope > 0) {
+      result.value = result.value.substring(0, final_ope + 1)
+                   + result.value.substring(final_ope + 1) + val;
+    } else if (final_ope < 0 && last_is_ope()) {
+      result.value = result.value;
+    } else if (final_ope < 0 && result.value.includes(".")) {
+      result.value = result.value;
+    } else {
+      result.value = result.value + val;
+    }
+  }
+
+  function last_is_ope() {
+    return ["+","-","×","÷"].includes(result.value.toString().slice(-1));
+  }
+
+  function ope_click(val) {
+    if (is_calc) {
+      is_calc = false;
+    }
+
+    if (last_is_ope()) {
+      result.value = result.value.slice(0, -1) + val;
+    } else if (result.value.endsWith(".")) {
+      result.value = result.value.slice(0, -1) + val;
+    } else {
+      result.value += val;
+    }
+  }
+
+  function per_click() {
+    const plus = result.value.lastIndexOf("+");
+    const minus = result.value.lastIndexOf("-");
+    const mltpl = result.value.lastIndexOf("×");
+    const divid = result.value.lastIndexOf("÷");
+    const final_ope = Math.max(plus, minus, mltpl, divid);
+
+    if (final_ope > 0 && last_is_ope()) {
+      result.value = result.value;
+    } else if (final_ope > 0 && result.value.endsWith(")")) {
+      result.value = result.value;
+    } else if (final_ope > 0) {
+      result.value = result.value.substring(0, final_ope + 1) 
+                   + result.value.substring(final_ope + 1) * 0.01;
+    } else {
+      result.value = result.value * 0.01;
+    }
+  }
+
+  function root_click() {
+    const plus = result.value.lastIndexOf("+");
+    const minus = result.value.lastIndexOf("-");
+    const mltpl = result.value.lastIndexOf("×");
+    const divid = result.value.lastIndexOf("÷");
+    const final_ope = Math.max(plus, minus, mltpl, divid);
+        
+    if (final_ope > 0 && last_is_ope()) {
+      result.value = result.value;
+    } else if (final_ope > 0 && result.value.endsWith(")")) {
+      result.value = result.value;
+    } else if (final_ope > 0) {
+      result.value = result.value.substring(0, final_ope + 1)
+			             + Math.sqrt(result.value.substring(final_ope + 1));
+    } else {
+      result.value = Math.sqrt(result.value);
+    }
+  }
+
+  function switch_click() {
+    const plus = result.value.lastIndexOf("+");
+    const minus = result.value.lastIndexOf("-");
+    const mltpl = result.value.lastIndexOf("×");
+    const divid = result.value.lastIndexOf("÷");
+    const final_ope = Math.max(plus, minus, mltpl, divid);
+    const after_ope = result.value.substring(final_ope + 1);
+        
+    if (result.value.endsWith(")") && result.value.charAt(final_ope) == "-") {
+      result.value = result.value.slice(0, final_ope - 1)
+                   + result.value.substring(final_ope + 1, result.value.length - 1);
+    } else if (result.value.endsWith("+")) {
+      result.value = result.value.slice(0, -1) + "-";
+    } else if (result.value.endsWith("-")) {
+      result.value = result.value.slice(0, -1) + "+";
+    } else if (result.value.endsWith("×")) {
+      result.value = result.value;
+    } else if (result.value.endsWith("÷")) {
+      result.value = result.value;
+    } else if (result.value.endsWith(".")) {
+      result.value = result.value;
+    } else if (result.value.charAt(final_ope) == "+") {
+      result.value = result.value.slice(0, final_ope) + "-" + after_ope;
+    } else if (result.value.charAt(final_ope) == "-") {
+      result.value = result.value.slice(0, final_ope) + "+" + after_ope;
+    } else if (result.value.charAt(final_ope) == "×") {
+      result.value = result.value.slice(0, final_ope) + `×(-${after_ope})`;
+    } else if (result.value.charAt(final_ope) == "÷") {
+      result.value = result.value.slice(0, final_ope) + `÷(-${after_ope})`;
+    } else {
+      result.value = result.value;
+    }
+  }
+
+  function equal_click() {
+    if (last_is_ope()) {
+      result.value = result.value.slice(0, -1);
+    }
+
+    const equal = Function ("return " + result.value.replaceAll("×", "*").replaceAll("÷", "/"))();
+
+    if (equal == Infinity || Number.isNaN(equal)) {
+      result.value = "error";
+    } else {
+      result.value = equal;
+      is_calc = true;
+    }
+  }
+
+</script>
+</body>
+</html>
